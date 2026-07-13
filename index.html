@@ -11,17 +11,60 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
+    min-height: 100vh;
     font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif;
-    background: #f4f5f7;
+    background:
+      radial-gradient(circle at 15% 15%, rgba(255, 154, 200, 0.55), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(154, 200, 255, 0.5), transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(255, 214, 140, 0.45), transparent 50%),
+      linear-gradient(160deg, #fdf2f8 0%, #eef2ff 50%, #fff7ed 100%);
+    background-attachment: fixed;
     color: #1a1a1a;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  body::before {
+    width: 260px;
+    height: 260px;
+    top: -60px;
+    right: -60px;
+    background: #ff9ac8;
+  }
+  body::after {
+    width: 320px;
+    height: 320px;
+    bottom: -80px;
+    left: -80px;
+    background: #a5c4ff;
   }
   header {
-    padding: 24px 20px 16px;
+    padding: 32px 20px 16px;
     text-align: center;
   }
   h1 {
     margin: 0 0 4px;
-    font-size: 24px;
+    font-size: 26px;
+    background: linear-gradient(90deg, #ff6fa5, #ff9a4d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .subtitle {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ff6fa5;
+    letter-spacing: 0.5px;
   }
   .updated {
     font-size: 13px;
@@ -37,14 +80,19 @@
     padding: 8px 20px;
     border: none;
     border-radius: 20px;
-    background: #e5e7eb;
+    background: rgba(255, 255, 255, 0.6);
     color: #444;
     font-size: 14px;
     cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .tab:hover {
+    transform: translateY(-1px);
   }
   .tab.active {
-    background: #ff4d4f;
+    background: linear-gradient(90deg, #ff6fa5, #ff9a4d);
     color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 111, 165, 0.35);
   }
   main {
     max-width: 640px;
@@ -55,10 +103,12 @@
     list-style: none;
     margin: 0;
     padding: 0;
-    background: #fff;
-    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 24px rgba(31, 24, 61, 0.08);
   }
   li {
     display: flex;
@@ -98,11 +148,24 @@
     font-size: 14px;
   }
   @media (prefers-color-scheme: dark) {
-    body { background: #16171a; color: #e6e6e6; }
-    ol { background: #232428; box-shadow: none; }
+    body {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 110, 170, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(110, 150, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 180, 90, 0.18), transparent 50%),
+        linear-gradient(160deg, #17131c 0%, #14161f 50%, #1c1712 100%);
+      color: #e6e6e6;
+    }
+    body::before { background: #ff6fa5; opacity: 0.25; }
+    body::after { background: #6e96ff; opacity: 0.22; }
+    ol {
+      background: rgba(35, 36, 40, 0.75);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
     li { border-bottom-color: #2e2f34; }
     .title { color: #e6e6e6; }
-    .tab { background: #2e2f34; color: #ccc; }
+    .tab { background: rgba(255, 255, 255, 0.08); color: #ccc; }
   }
 </style>
 </head>
@@ -110,6 +173,7 @@
 
 <header>
   <h1>hycen创作的🔥 实时热搜榜</h1>
+  <div class="subtitle">💖 黄小宝小可爱 💖</div>
   <div class="updated" id="updated">加载中…</div>
 </header>
 
