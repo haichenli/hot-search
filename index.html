@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>实时热搜榜</title>
+<title>hycen创作的实时热搜榜</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -109,13 +109,14 @@
 <body>
 
 <header>
-  <h1>🔥 实时热搜榜</h1>
+  <h1>hycen创作的🔥 实时热搜榜</h1>
   <div class="updated" id="updated">加载中…</div>
 </header>
 
 <div class="tabs" id="tabs">
   <button class="tab active" data-source="baidu">百度热搜</button>
   <button class="tab" data-source="weibo">微博热搜</button>
+  <button class="tab" data-source="douyin">抖音热搜</button>
 </div>
 
 <main>
@@ -139,8 +140,22 @@
         hot: item.hot,
         url: item.url
       }))
+    },
+    douyin: {
+      url: "https://v2.xxapi.cn/api/douyinhot",
+      parse: (json) => json.data.map(item => ({
+        title: item.word,
+        hot: formatHot(item.hot_value),
+        url: `https://www.douyin.com/search/${encodeURIComponent(item.word)}`
+      }))
     }
   };
+
+  function formatHot(n) {
+    if (typeof n !== "number") return "";
+    if (n >= 10000) return `${(n / 10000).toFixed(1)}万`;
+    return String(n);
+  }
 
   const listEl = document.getElementById("list");
   const updatedEl = document.getElementById("updated");
