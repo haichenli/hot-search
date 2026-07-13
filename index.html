@@ -76,6 +76,30 @@
     gap: 8px;
     padding: 0 20px 16px;
   }
+  .love-counter {
+    max-width: 320px;
+    margin: 0 auto 20px;
+    padding: 14px 20px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(31, 24, 61, 0.08);
+  }
+  .love-counter .label {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 4px;
+  }
+  .love-counter .value {
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff6fa5, #ff9a4d);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
   .tab {
     padding: 8px 20px;
     border: none;
@@ -170,7 +194,7 @@
     }
     body::before { background: #ff6fa5; opacity: 0.25; }
     body::after { background: #6e96ff; opacity: 0.22; }
-    ol {
+    ol, .love-counter {
       background: rgba(35, 36, 40, 0.75);
       border-color: rgba(255, 255, 255, 0.08);
       box-shadow: none;
@@ -188,6 +212,11 @@
   <div class="subtitle">💖 黄小宝小可爱 💖</div>
   <div class="updated" id="updated">加载中…</div>
 </header>
+
+<div class="love-counter">
+  <div class="label">💑 在一起</div>
+  <div class="value" id="loveCounter">计算中…</div>
+</div>
 
 <div class="tabs" id="tabs">
   <button class="tab active" data-source="baidu">百度热搜</button>
@@ -348,6 +377,22 @@
 
   loadHotList(currentSource);
   startAutoRefresh();
+
+  const LOVE_START = new Date("2026-05-02T00:00:00");
+  const loveCounterEl = document.getElementById("loveCounter");
+
+  function updateLoveCounter() {
+    let diff = Date.now() - LOVE_START.getTime();
+    if (diff < 0) diff = 0;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor(diff % 86400000 / 3600000);
+    const minutes = Math.floor(diff % 3600000 / 60000);
+    const seconds = Math.floor(diff % 60000 / 1000);
+    loveCounterEl.textContent = `${days} 天 ${hours} 时 ${minutes} 分 ${seconds} 秒`;
+  }
+
+  updateLoveCounter();
+  setInterval(updateLoveCounter, 1000);
 </script>
 
 </body>
