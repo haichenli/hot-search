@@ -141,6 +141,8 @@
     font-size: 13px;
     color: #ff7a45;
   }
+  .hot.up { color: #f5222d; }
+  .hot.down { color: #52c41a; }
   .state {
     text-align: center;
     padding: 40px 0;
@@ -181,6 +183,7 @@
   <button class="tab active" data-source="baidu">百度热搜</button>
   <button class="tab" data-source="weibo">微博热搜</button>
   <button class="tab" data-source="douyin">抖音热搜</button>
+  <button class="tab" data-source="stock">热门股票</button>
 </div>
 
 <main>
@@ -216,6 +219,47 @@
         hot: formatHot(item.hot_value),
         url: `https://www.douyin.com/search/${encodeURIComponent(item.word)}`
       }))
+    },
+    stock: {
+      load: async () => {
+        const rankRes = await fetch("https://emappdata.eastmoney.com/stockrank/getAllCurrentList", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            appId: "appId01",
+            globalId: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())),
+            marketType: "",
+            pageNo: 1,
+            pageSize: 30
+          })
+        });
+        const rankJson = await rankRes.json();
+        if (rankJson.code !== 0) throw new Error(rankJson.message || "人气榜接口异常");
+        const ranked = rankJson.data.slice(0, 30);
+
+        const secids = ranked.map(item => {
+          const market = item.sc.startsWith("SH") ? "1" : "0";
+          return `${market}.${item.sc.slice(2)}`;
+        }).join(",");
+        const quoteRes = await fetch(`https://push2.eastmoney.com/api/qt/ulist.np/get?secids=${secids}&fields=f2,f3,f12,f14`);
+        const quoteJson = await quoteRes.json();
+        const quoteByCode = {};
+        (quoteJson.data?.diff || []).forEach(q => { quoteByCode[q.f12] = q; });
+
+        return ranked.map(item => {
+          const code = item.sc.slice(2);
+          const market = item.sc.startsWith("SH") ? "sh" : "sz";
+          const q = quoteByCode[code];
+          const price = q ? (q.f2 / 100).toFixed(2) : "-";
+          const change = q ? (q.f3 / 100).toFixed(2) : null;
+          return {
+            title: q ? q.f14 : code,
+            hot: change !== null ? `¥${price}  ${change > 0 ? "+" : ""}${change}%` : `¥${price}`,
+            url: `https://quote.eastmoney.com/${market}${code}.html`,
+            up: change !== null ? Number(change) >= 0 : null
+          };
+        });
+      }
     }
   };
 
@@ -235,14 +279,18 @@
   async function loadHotList(source) {
     listEl.innerHTML = `<li class="state">加载中…</li>`;
     try {
-      const { url, parse } = SOURCES[source];
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      if (json.code !== 200) throw new Error(json.msg || "接口返回异常");
-
-      const items = parse(json).slice(0, 30);
-      renderList(items);
+      const config = SOURCES[source];
+      let items;
+      if (config.load) {
+        items = await config.load();
+      } else {
+        const res = await fetch(config.url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.code !== 200) throw new Error(json.msg || "接口返回异常");
+        items = config.parse(json);
+      }
+      renderList(items.slice(0, 30));
       updatedEl.textContent = `最后更新：${new Date().toLocaleTimeString("zh-CN")}`;
     } catch (err) {
       listEl.innerHTML = `<li class="state">加载失败：${err.message}</li>`;
@@ -251,13 +299,16 @@
   }
 
   function renderList(items) {
-    listEl.innerHTML = items.map((item, i) => `
+    listEl.innerHTML = items.map((item, i) => {
+      const hotClass = item.up === true ? "hot up" : item.up === false ? "hot down" : "hot";
+      return `
       <li>
         <span class="rank">${i + 1}</span>
         <a class="title" href="${item.url || '#'}" target="_blank" rel="noopener noreferrer">${item.title}</a>
-        <span class="hot">${item.hot || ""}</span>
+        <span class="${hotClass}">${item.hot || ""}</span>
       </li>
-    `).join("");
+    `;
+    }).join("");
   }
 
   function switchSource(source) {
